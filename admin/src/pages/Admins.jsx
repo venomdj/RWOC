@@ -69,8 +69,13 @@ const Admins = () => {
 
   // Fetch admins
   useEffect(() => {
+    if (!isSuperAdmin) {
+      setAdmins([]);
+      setLoading(false);
+      return;
+    }
     fetchAdmins();
-  }, []);
+  }, [isSuperAdmin]);
 
   const fetchAdmins = async () => {
     setLoading(true);
@@ -107,6 +112,7 @@ const Admins = () => {
 
   // Open create modal
   const handleOpenCreate = () => {
+    if (!isSuperAdmin) return;
     setFormData({
       name: "",
       email: "",
@@ -118,6 +124,7 @@ const Admins = () => {
 
   // Open edit modal
   const handleOpenEdit = (admin) => {
+    if (!isSuperAdmin) return;
     setSelectedAdmin(admin);
     setFormData({
       name: admin.name,
@@ -131,6 +138,7 @@ const Admins = () => {
 
   // Open delete dialog
   const handleOpenDelete = (admin) => {
+    if (!isSuperAdmin) return;
     setSelectedAdmin(admin);
     setDeleteDialogOpen(true);
     setOpenDropdown(null);
@@ -138,6 +146,7 @@ const Admins = () => {
 
   // Open reset password modal
   const handleOpenResetPassword = (admin) => {
+    if (!isSuperAdmin) return;
     setSelectedAdmin(admin);
     setResetPasswordData({
       new_password: "",
@@ -150,6 +159,10 @@ const Admins = () => {
   // Create admin
   const handleCreate = async (e) => {
     e.preventDefault();
+    if (!isSuperAdmin) {
+      showError("Super admin access required");
+      return;
+    }
 
     if (!formData.password || formData.password.length < 8) {
       showError("Password must be at least 8 characters");
@@ -173,6 +186,10 @@ const Admins = () => {
   // Update admin
   const handleUpdate = async (e) => {
     e.preventDefault();
+    if (!isSuperAdmin) {
+      showError("Super admin access required");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -195,6 +212,10 @@ const Admins = () => {
 
   // Delete admin
   const handleDelete = async () => {
+    if (!isSuperAdmin) {
+      showError("Super admin access required");
+      return;
+    }
     try {
       await adminApi.deleteAdmin(selectedAdmin._id);
       success("Admin deleted successfully");
@@ -208,6 +229,10 @@ const Admins = () => {
   // Reset password
   const handleResetPassword = async (e) => {
     e.preventDefault();
+    if (!isSuperAdmin) {
+      showError("Super admin access required");
+      return;
+    }
 
     if (resetPasswordData.new_password !== resetPasswordData.confirm_password) {
       showError("Passwords do not match");
@@ -302,8 +327,7 @@ const Admins = () => {
       label: "",
       render: (_, admin) => {
         const isCurrentUser = admin._id === currentAdmin?._id;
-        const canModify =
-          !isCurrentUser && (isSuperAdmin || admin.role !== "super_admin");
+        const canModify = !isCurrentUser && isSuperAdmin;
 
         return (
           <div className="relative">
